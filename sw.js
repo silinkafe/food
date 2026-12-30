@@ -1,5 +1,5 @@
 // عامل خدمة بسيط: يتيح تثبيت الواجهات على الهاتف، ولا يخزّن بيانات الطلبات.
-const CACHE = 'silinkafe-v2';
+const CACHE = 'silinkafe-food-v3';
 const ASSETS = ['./', './index.html', './admin.html', './delivery.html', './cafe.css', './cafe.js', './config.js', './pwa.js', './qr.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

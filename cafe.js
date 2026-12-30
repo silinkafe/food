@@ -21,7 +21,7 @@
   var SHOWCASE_EMAIL = "silin";
   var SHOWCASE_PASSWORD = "123456789";
   var DAY = 24 * 60 * 60 * 1000;
-  var LS_KEY = "silinkafe_food_demo_v1";
+  var LS_KEY = "silinkafe_food_demo_v2"; /* v2: حُذفت الحلويات ووُسّعت المشروبات، فلا تظهر بذرة قديمة محلية */
   /* الوضع التجريبي غير المرتبط: الإدارة مفتوحة مباشرة لأسوم دون رمز/بريد/
      كلمة سر حتى انتهاء البرمجة والمراجعة (طلبها 2026-12-30). عند ملء
      config والربط الحي يعود إنشاء حساب المدير بالرمز والبريد وكلمة السر،
@@ -77,12 +77,16 @@
       [/موزاريلا|اصابع/, "images/mozzarella-3d.png"],
       [/اجنحه|اجنحة/, "images/wings-3d.png"],
       [/حلقات بصل|بصل/, "images/onion-rings-3d.png"],
-      [/غازي|كولا|بيبسي|سفن|ميرندا|cola/, "images/cola-3d.png"],
+      [/بيبسي|pepsi/, "images/pepsi-3d.png"],
+      [/كوكاكولا|كوكا كولا|coca/, "images/cocacola-3d.png"],
+      [/سفن|7up|7 up/, "images/sevenup-3d.png"],
+      [/ميراندا|ميرندا|mirinda/, "images/mirinda-3d.png"],
+      [/شاني|shani/, "images/shani-3d.png"],
+      [/راني|rani/, "images/rani-3d.png"],
+      [/غازي|كولا|cola/, "images/cola-3d.png"],
       [/مانجو/, "images/mango-3d.png"],
       [/ليموناضه|ليمون/, "images/lemonade-3d.png"],
       [/ماء|مياه/, "images/water-3d.png"],
-      [/براوني|brownie/, "images/brownie-3d.png"],
-      [/تشيز|cheesecake|كيك|حلو|حلويات|تيراميسو|كوكيز|مافن|دونات/, "images/cheesecake-3d.png"],
       [/موهيتو|mojito/, "images/mojito-3d.png"],
       [/عصير|برتقال|فراوله|سموذي|juice/, "images/orange-3d.png"],
       [/ساندويتش|sandwich/, "images/scaloppine-3d.png"]
@@ -131,8 +135,7 @@
         { id: "pizza", name: "بيتزا", sort_order: 1 },
         { id: "sandwich", name: "ساندويتشات", sort_order: 2 },
         { id: "sides", name: "مقبلات", sort_order: 3 },
-        { id: "drinks", name: "مشروبات", sort_order: 4 },
-        { id: "sweets", name: "حلويات", sort_order: 5 }
+        { id: "drinks", name: "مشروبات", sort_order: 4 }
       ],
       products: [
         { id: "p1", category_id: "pizza", name: "بيتزا مارغريتا", description: "صلصة طماطم وموزاريلا وريحان", price: 25, stock: 20, image_url: "images/pizza-margherita-3d.png", is_active: true },
@@ -153,13 +156,16 @@
         { id: "p16", category_id: "sides", name: "أصابع موزاريلا", description: "مقرمشة من الخارج وذائبة من الداخل", price: 14, stock: 20, image_url: "images/mozzarella-3d.png", is_active: true },
         { id: "p17", category_id: "sides", name: "أجنحة دجاج", description: "متبلة ومقرمشة", price: 16, stock: 20, image_url: "images/wings-3d.png", is_active: true },
         { id: "p18", category_id: "sides", name: "حلقات بصل", description: "ذهبية ومقرمشة", price: 9, stock: 20, image_url: "images/onion-rings-3d.png", is_active: true },
-        { id: "p19", category_id: "drinks", name: "مشروب غازي", description: "كولا مثلجة", price: 3, stock: 60, image_url: "images/cola-3d.png", is_active: true },
-        { id: "p20", category_id: "drinks", name: "عصير مانجو", description: "طازج وكثيف", price: 10, stock: 25, image_url: "images/mango-3d.png", is_active: true },
-        { id: "p21", category_id: "drinks", name: "ليموناضة بالنعناع", description: "منعشة", price: 8, stock: 25, image_url: "images/lemonade-3d.png", is_active: true },
-        { id: "p22", category_id: "drinks", name: "عصير برتقال طازج", description: "يُعصر عند الطلب", price: 10, stock: 20, image_url: "images/orange-3d.png", is_active: true },
-        { id: "p23", category_id: "drinks", name: "ماء معدني", description: "زجاجة صغيرة", price: 1, stock: 80, image_url: "images/water-3d.png", is_active: true },
-        { id: "p24", category_id: "sweets", name: "تشيز كيك", description: "قطعة تشيز كيك بالتوت", price: 15, stock: 12, image_url: "images/cheesecake-3d.png", is_active: true },
-        { id: "p25", category_id: "sweets", name: "براونيز", description: "شوكولاتة غنية", price: 10, stock: 15, image_url: "images/brownie-3d.png", is_active: true }
+        { id: "p19", category_id: "drinks", name: "بيبسي", description: "علبة مثلجة", price: 3, stock: 60, image_url: "images/pepsi-3d.png", is_active: true },
+        { id: "p20", category_id: "drinks", name: "كوكاكولا", description: "علبة مثلجة", price: 3, stock: 60, image_url: "images/cocacola-3d.png", is_active: true },
+        { id: "p21", category_id: "drinks", name: "سفن أب", description: "ليمون ونعناع، علبة مثلجة", price: 3, stock: 60, image_url: "images/sevenup-3d.png", is_active: true },
+        { id: "p22", category_id: "drinks", name: "ميراندا", description: "برتقال، علبة مثلجة", price: 3, stock: 60, image_url: "images/mirinda-3d.png", is_active: true },
+        { id: "p23", category_id: "drinks", name: "شاني", description: "مشروب فواكه، علبة مثلجة", price: 3, stock: 60, image_url: "images/shani-3d.png", is_active: true },
+        { id: "p24", category_id: "drinks", name: "راني", description: "عصير برتقال بحبيبات الفاكهة", price: 4, stock: 40, image_url: "images/rani-3d.png", is_active: true },
+        { id: "p25", category_id: "drinks", name: "عصير مانجو", description: "طازج وكثيف", price: 10, stock: 25, image_url: "images/mango-3d.png", is_active: true },
+        { id: "p26", category_id: "drinks", name: "ليموناضة بالنعناع", description: "منعشة", price: 8, stock: 25, image_url: "images/lemonade-3d.png", is_active: true },
+        { id: "p27", category_id: "drinks", name: "عصير برتقال طازج", description: "يُعصر عند الطلب", price: 10, stock: 20, image_url: "images/orange-3d.png", is_active: true },
+        { id: "p28", category_id: "drinks", name: "ماء معدني", description: "زجاجة صغيرة", price: 1, stock: 80, image_url: "images/water-3d.png", is_active: true }
       ],
       orders: [], sessions: [], manager: null, setup_code_used: false
     };
