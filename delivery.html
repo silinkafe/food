@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/delivery-192.png?v=diamond1">
 <link rel="icon" href="icons/delivery-192.png?v=diamond1">
-<title>التوصيل — SILIN</title>
+<title>توصيل معجنات — SILIN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -66,7 +66,8 @@ var esc = CafeUI.esc, money = CafeUI.money;
 CafeUI.demoBanner();
 if (CafeAPI.isDemo) document.getElementById("demoLoginNote").classList.remove("hidden");
 if (CafeAPI.showcaseLogin) document.getElementById("showcaseHint").classList.remove("hidden");
-var SESSION_KEY = "silinkafe_delivery_session";
+var SESSION_KEY = "silin_food_delivery_session"; /* مفتاح خاص بنسخة معجنات وحدها */
+sessionStorage.removeItem("silinkafe_delivery_session"); /* المفتاح القديم المشترك يُحذف ولا يُعتمد */
 var session = sessionStorage.getItem(SESSION_KEY) || "";
 var orders = [], seenIds = null, alertIds = {};
 

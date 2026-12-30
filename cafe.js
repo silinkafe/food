@@ -21,7 +21,7 @@
   var SHOWCASE_EMAIL = "silin";
   var SHOWCASE_PASSWORD = "123456789";
   var DAY = 24 * 60 * 60 * 1000;
-  var LS_KEY = "silinkafe_food_demo_v2"; /* v2: حُذفت الحلويات ووُسّعت المشروبات، فلا تظهر بذرة قديمة محلية */
+  var LS_KEY = "silin_food_demo_v2"; /* بيانات تجريبية محلية خاصة بنسخة معجنات وحدها */
   /* الوضع التجريبي غير المرتبط: الإدارة مفتوحة مباشرة لأسوم دون رمز/بريد/
      كلمة سر حتى انتهاء البرمجة والمراجعة (طلبها 2026-12-30). عند ملء
      config والربط الحي يعود إنشاء حساب المدير بالرمز والبريد وكلمة السر،
@@ -172,7 +172,7 @@
   }
   function loadState() {
     try {
-      var raw = global.localStorage && global.localStorage.getItem(LS_KEY);
+      var raw = global.localStorage && (global.localStorage.getItem(LS_KEY) || global.localStorage.getItem("silinkafe_food_demo_v2")); /* ترحيل من المفتاح القديم */
       if (raw) { var s = JSON.parse(raw); if (s && s.products) { s.products.forEach(function (x) { if (x.stock == null) x.stock = 20; }); if (s.manager === undefined) s.manager = null; if (s.setup_code_used === undefined) s.setup_code_used = !!s.manager; return s; } }
     } catch (e) { /* ignore */ }
     return seedState();

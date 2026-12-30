@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/customer-192.png?v=diamond1">
 <link rel="icon" href="icons/customer-192.png?v=diamond1">
-<title>SILIN — قائمة المنتجات</title>
+<title>SILIN معجنات — قائمة المنتجات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -102,7 +102,8 @@
 var esc = CafeUI.esc, money = CafeUI.money;
 CafeUI.demoBanner();
 var categories = [], products = [], cart = {}, filter = "all";
-var TOKENS_KEY = "silinkafe_my_orders_" + CafeAPI.slug;
+var TOKENS_KEY = "silin_food_my_orders_" + CafeAPI.slug;
+try { if (!localStorage.getItem(TOKENS_KEY)) { var _old = localStorage.getItem("silinkafe_my_orders_" + CafeAPI.slug); if (_old) localStorage.setItem(TOKENS_KEY, _old); } } catch (e) {}
 
 function myTokens() { try { return JSON.parse(localStorage.getItem(TOKENS_KEY) || "[]"); } catch (e) { return []; } }
 function saveToken(t) { var a = myTokens(); a.unshift(t); localStorage.setItem(TOKENS_KEY, JSON.stringify(a.slice(0, 20))); }

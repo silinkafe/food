@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/admin-192.png?v=diamond1">
 <link rel="icon" href="icons/admin-192.png?v=diamond1">
-<title>إدارة SILIN</title>
+<title>إدارة معجنات SILIN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -185,7 +185,8 @@ function openDemoAdmin() {
   return CafeAPI.demoAdminSession().then(enterAdmin)
     .catch(function () { showAuth(false); });
 }
-var SESSION_KEY = "silinkafe_admin_session";
+var SESSION_KEY = "silin_food_admin_session"; /* مفتاح خاص بنسخة معجنات وحدها: النسختان على نفس النطاق */
+sessionStorage.removeItem("silinkafe_admin_session"); /* المفتاح القديم المشترك بين النسختين يُحذف ولا يُعتمد */
 var session = sessionStorage.getItem(SESSION_KEY) || "";
 var categories = [], products = [], orders = [], seenIds = null, alertIds = {}, imageData = "";
 

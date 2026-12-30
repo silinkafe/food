@@ -2,7 +2,7 @@
 (function () {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      navigator.serviceWorker.register('sw.js', { scope: './' }) /* نطاق هذه النسخة وحدها */.catch(function () {});
     });
   }
   var showInstall = /admin\.html|delivery\.html/.test(location.pathname);
