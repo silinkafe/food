@@ -1,17 +1,6 @@
-// إعدادات ربط المقهى — تُملأ عند الربط الحي فقط.
-// SUPABASE_ANON_KEY: المفتاح العام anon / publishable فقط.
-// ممنوع نهائياً وضع service_role أو أي مفتاح سري هنا؛ هذه الصفحات عامة.
-// ما دامت القيمتان فارغتين تعمل الواجهات في «وضع تجريبي — غير مرتبط» محلياً.
-//
-// ⚠️ SHOWCASE_LOGIN: دخول عرض مؤقت (البريد SILIN وكلمة السر 123456789
-// للإدارة والتوصيل) حتى يرى أصحاب الكافيهات الواجهات بسهولة.
-// يجب إلغاؤه قبل تسليم أي كافيه حقيقي بجعله false، فيختفي التلميح
-// ويُرفض هذا الدخول، ويبقى حساب المدير الحقيقي كما هو.
-// ملاحظة: نسخة config المنشورة حياً فيها رابط المشروع ومفتاحه العام؛
-// لا تستبدلها بهذه النسخة المحلية الفارغة، أضف سطر SHOWCASE_LOGIN فقط.
 window.CAFE_CONFIG = {
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://drfmgmggnmqzwscoavje.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_N0Uy0xCMdOWCPq56jAhtWQ_0_f9woTw",
   CAFE_SLUG: "silin-food",
   SHOWCASE_LOGIN: true
 };
