@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest-admin.webmanifest">
+<meta name="theme-color" content="#B50931">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/admin-192.png?v=diamond1">
+<link rel="icon" href="icons/admin-192.png?v=diamond1">
+<title>إدارة SILIN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cafe.css">
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <div class="brand"><img class="silin-logo" src="images/silin-logo.png" alt="SILIN"><span class="brand-sub"><span id="cafeName" hidden>SILIN</span><small>إدارة المقهى — رابط خاص لا يظهر للعميل</small><small class="tagline">SILIN هي عنوانك للتميز</small></span></div><div class="topbar-tag">SILIN هي عنوانك للتميز<span class="hash">#هوية_تُرى_وأثر_يبقى</span></div>
+</div></header>
+
+<main class="wrap">
+  <section id="viewLogin" class="hidden">
+    <div class="login-wrap"><div class="login-card">
+      <img class="silin-logo" src="images/silin-logo.png" alt="SILIN">
+      <h2 id="loginTitle">إنشاء حساب المدير</h2>
+      <p id="loginIntro">هذه الصفحة من رابط منفصل لا يظهر في موقع العميل. أول مرة: اكتب رقم الدخول الذي أعطيناك إياه، وبريدك الإلكتروني، وكلمة سر تحددها أنت — فيكون الحساب لك وحدك، ويُلغى رقم الدخول بعدها.</p>
+
+      <form id="setupForm" novalidate>
+        <label for="setupCode">رقم الدخول</label>
+        <input id="setupCode" type="text" inputmode="numeric" placeholder="اكتب رقم الدخول الذي أعطيناك إياه" autocomplete="one-time-code">
+        <label for="setupEmail">بريدك الإلكتروني</label>
+        <input id="setupEmail" type="email" dir="ltr" placeholder="name@example.com" autocomplete="email">
+        <label for="setupPass">كلمة السر (تحددها أنت)</label>
+        <input id="setupPass" type="password" placeholder="8 أحرف على الأقل" autocomplete="new-password">
+        <label for="setupPass2">تأكيد كلمة السر</label>
+        <input id="setupPass2" type="password" placeholder="أعد كتابة كلمة السر" autocomplete="new-password">
+        <p class="err" id="setupErr" role="alert"></p>
+        <button class="btn" type="submit" id="setupBtn">إنشاء حسابي والدخول</button>
+      </form>
+
+      <form id="loginForm" class="hidden" novalidate>
+        <label for="adminEmail">البريد الإلكتروني</label>
+        <input id="adminEmail" type="text" inputmode="email" dir="ltr" placeholder="SILIN" autocomplete="email">
+        <label for="adminPass">كلمة السر</label>
+        <input id="adminPass" type="password" placeholder="اكتب كلمة سرك" autocomplete="current-password">
+        <p class="err" id="loginErr" role="alert"></p>
+        <button class="btn" type="submit" id="loginBtn">دخول</button>
+      </form>
+      <p class="fee-note hidden" id="showcaseHint">للعرض: اكتب في مكان البريد الإلكتروني <b dir="ltr">SILIN</b> وكلمة السر <b dir="ltr">123456789</b></p>
+      <p class="fee-note hidden" id="demoLoginNote"></p>
+      <button type="button" class="btn ghost hidden" id="demoResetBtn">إعادة التجربة من جديد (تجريبي فقط)</button>
+      <a class="btn ghost" href="index.html">عودة إلى موقع العميل</a>
+    </div></div>
+  </section>
+
+  <section id="viewAdmin" class="hidden">
+    <div class="sec-head"><h2>إدارة المقهى <span class="badge hidden" id="alertBadge">0</span></h2><p>تصل الطلبات هنا فور إرسالها من الموقع</p>
+      <span class="admin-actions">
+        <a class="mini" href="index.html" target="_blank" rel="noopener">رؤية موقع العميل</a>
+        <a class="mini brand" href="delivery.html" target="_blank" rel="noopener">واجهة التوصيل</a>
+        <button type="button" class="mini danger" id="logoutBtn" onclick="logout()">تسجيل الخروج</button>
+      </span></div>
+    <div class="sound-bar"><button type="button" class="sound-btn" id="soundBtn" onclick="CafeUI.Sound.toggle(this)">🔔 تفعيل صوت التنبيه</button>
+      <span class="hint">المتصفح لا يشغّل الصوت إلا بعد ضغطة أولى؛ فعّل الصوت مرة واحدة واترك الصفحة مفتوحة، فيرن عند وصول طلب جديد.</span></div>
+
+    <div class="stats">
+      <div class="stat"><b id="stNew">0</b><span>طلبات جديدة</span></div>
+      <div class="stat"><b id="stPrep">0</b><span>طلبات قيد التجهيز</span></div>
+      <div class="stat"><b id="stReady">0</b><span>طلبات جاهزة للاستلام</span></div>
+      <div class="stat"><b id="stSales">0</b><span>مبيعات اليوم (عدد طلبات آخر 24 ساعة)</span></div>
+    </div>
+
+    <div class="panel qr-panel">
+      <h2>باركود المقهى</h2>
+      <p class="sub">يوضع داخل الكافيه على الطاولات؛ يمسحه العميل بهاتفه فيدخل مباشرة إلى قائمة المنتجات ويطلب منها، ويختار «داخل الكافيه» مع رقم طاولته.</p>
+      <div class="qr-card" id="qrCard">
+        <img class="silin-logo" src="images/silin-logo.png" alt="SILIN"><div id="qrBox"></div>
+        <div class="qr-name" id="qrName">SILIN</div><div class="qr-tag">SILIN هي عنوانك للتميز</div><div class="qr-tag">#هوية_تُرى_وأثر_يبقى</div>
+        <div class="qr-scan">امسح الباركود لفتح قائمة المنتجات والطلب</div>
+      </div>
+      <div class="qr-link" id="qrLink"></div>
+      <p class="qr-note" id="qrNote"></p>
+      <div class="qr-actions">
+        <button type="button" class="btn" onclick="downloadQr()">تحميل الباركود</button>
+        <button type="button" class="btn ghost" onclick="printQr()">طباعة الباركود</button>
+        <button type="button" class="btn ghost" onclick="copyQrLink()">نسخ رابط القائمة</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn" style="margin-top:16px" onclick="togglePanel('catPanel','catName')">إضافة تصنيف</button>
+    <div class="panel hidden" id="catPanel" style="margin-top:12px">
+      <form id="catForm" novalidate>
+        <label for="catName">اسم التصنيف</label>
+        <input id="catName" type="text" placeholder="مثال: حلو، مشروب بارد، مشروب ساخن…">
+        <p class="err" id="catErr" role="alert"></p>
+        <button class="btn" type="submit">إنشاء</button>
+      </form>
+    </div>
+
+    <button type="button" class="btn" style="margin-top:12px" onclick="togglePanel('productPanel','iCat')">إضافة منتج</button>
+    <div class="panel hidden" id="productPanel" style="margin-top:12px">
+      <h2>إضافة منتج</h2>
+      <p class="sub">يظهر المنتج في موقع العميل فور إضافته تحت تصنيفه.</p>
+      <form id="itemForm" novalidate>
+        <label for="iCat">تصنيف المنتج</label>
+        <select id="iCat"></select>
+        <label for="iName">اسم المنتج</label>
+        <input id="iName" type="text" placeholder="مثال: كابتشينو بالكراميل">
+        <label for="iDesc">وصف قصير (اختياري)</label>
+        <input id="iDesc" type="text" placeholder="مثال: حليب مبخر ورغوة كثيفة">
+        <label>صورة المنتج</label>
+        <div class="filebox">اختر صورة من جهازك
+          <input id="iImg" type="file" accept="image/*">
+          <img id="imgPreview" alt="معاينة صورة المنتج">
+        </div>
+        <label for="iPrice">سعر المنتج (د.ل)</label>
+        <input id="iPrice" type="number" min="0" step="0.5" inputmode="decimal" placeholder="مثال: 15">
+        <label for="iStock">العدد المتبقي</label>
+        <input id="iStock" type="number" min="0" step="1" inputmode="numeric" placeholder="مثال: 20">
+        <p class="err" id="itemErr" role="alert"></p>
+        <button class="btn" type="submit">إضافة المنتج إلى الموقع</button>
+      </form>
+    </div>
+
+    <div class="notice"><p>الطلبات تُحذف تلقائياً بعد 24 ساعة من وصولها، فلا تتراكم البيانات. يظهر تحت كل طلب الوقت المتبقي قبل حذفه.</p></div>
+
+    <div class="admin-grid">
+      <div>
+        <div class="sec-head"><h2 style="font-size:1.6rem">الطلبات الواردة</h2></div>
+        <div id="ordersList"></div>
+        <div class="empty hidden" id="ordersEmpty">لا توجد طلبات حالياً.</div>
+      </div>
+      <div>
+        <div class="panel" style="margin-top:18px">
+          <h2>أصناف الموقع</h2>
+          <p class="sub">اكتب العدد المتبقي بجوار كل صنف؛ يُخصم منه كل طلب تلقائياً، ويظهر العدد للعميل، وعند الصفر تظهر «انتهت الكمية». إخفاء الصنف يرفعه من موقع العميل دون حذفه، والحذف يزيله نهائياً.</p>
+          <div id="manageList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+<footer class="silin-footer">SILIN هي عنوانك للتميز &nbsp;<span class="hash">#هوية_تُرى_وأثر_يبقى</span></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="cafe.js"></script>
+<script src="qr.js"></script>
+<script>
+"use strict";
+var esc = CafeUI.esc, money = CafeUI.money;
+CafeUI.demoBanner();
+function demoNote(hasAccount) {
+  /* التجريبي مفتوح مباشرة لأسوم دون أي دخول حتى انتهاء البرمجة؛
+     شاشة إنشاء حساب المدير تظهر في الوضع الحي المرتبط فقط. */
+}
+function showAuth(hasAccount) {
+  /* دخول العرض المؤقت: شاشة الدخول مباشرة مع التلميح، دون إنشاء حساب */
+  if (CafeAPI.showcaseLogin) hasAccount = true;
+  document.getElementById("viewLogin").classList.remove("hidden");
+  document.getElementById("viewAdmin").classList.add("hidden");
+  document.getElementById("setupForm").classList.toggle("hidden", hasAccount);
+  document.getElementById("loginForm").classList.toggle("hidden", !hasAccount);
+  document.getElementById("showcaseHint").classList.toggle("hidden", !CafeAPI.showcaseLogin);
+  document.getElementById("loginTitle").textContent = hasAccount ? "دخول إدارة المقهى" : "إنشاء حساب المدير";
+  document.getElementById("loginIntro").textContent = hasAccount
+    ? "ادخل ببريدك الإلكتروني وكلمة السر التي حددتها أنت عند إنشاء حسابك."
+    : "هذه الصفحة من رابط منفصل لا يظهر في موقع العميل. أول مرة: اكتب رقم الدخول الذي أعطيناك إياه، وبريدك الإلكتروني، وكلمة سر تحددها أنت — فيكون الحساب لك وحدك، ويُلغى رقم الدخول بعدها.";
+  demoNote(hasAccount);
+}
+function enterAdmin(r) {
+  session = r.session_token;
+  sessionStorage.setItem(SESSION_KEY, session);
+  seenIds = null; showAdmin(true); buildQr(); refresh();
+}
+var demoReopened = false;
+function openDemoAdmin() {
+  /* نسخة أسوم التجريبية: تفتح على اللوحة مباشرة دون رمز/بريد/كلمة سر */
+  document.getElementById("logoutBtn").classList.add("hidden");
+  return CafeAPI.demoAdminSession().then(enterAdmin)
+    .catch(function () { showAuth(false); });
+}
+var SESSION_KEY = "silinkafe_admin_session";
+var session = sessionStorage.getItem(SESSION_KEY) || "";
+var categories = [], products = [], orders = [], seenIds = null, alertIds = {}, imageData = "";
+
+function menuUrl() { return new URL("index.html", location.href).href; }
+function togglePanel(id, focusId) {
+  var el = document.getElementById(id);
+  el.classList.toggle("hidden");
+  if (!el.classList.contains("hidden")) { var f = document.getElementById(focusId); if (f) f.focus(); }
+}
+function showAdmin(on) {
+  document.getElementById("viewLogin").classList.toggle("hidden", on);
+  document.getElementById("viewAdmin").classList.toggle("hidden", !on);
+}
+function catName(id) { var c = categories.find(function (x) { return x.id === id; }); return c ? c.name : ""; }
+
+document.getElementById("setupForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var err = document.getElementById("setupErr"), btn = document.getElementById("setupBtn");
+  err.textContent = "";
+  if (document.getElementById("setupPass").value !== document.getElementById("setupPass2").value) {
+    err.textContent = "كلمتا السر غير متطابقتين"; return;
+  }
+  btn.disabled = true;
+  CafeAPI.adminSetup(document.getElementById("setupCode").value,
+      document.getElementById("setupEmail").value,
+      document.getElementById("setupPass").value).then(function (r) {
+    document.getElementById("setupCode").value = "";
+    document.getElementById("setupPass").value = "";
+    document.getElementById("setupPass2").value = "";
+    CafeUI.toast("أُنشئ حسابك، وأُلغي رقم الدخول");
+    enterAdmin(r);
+  }).catch(function (ex) { err.textContent = ex.message || "تعذر إنشاء الحساب"; })
+    .finally(function () { btn.disabled = false; });
+});
+document.getElementById("loginForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var err = document.getElementById("loginErr"), btn = document.getElementById("loginBtn");
+  err.textContent = ""; btn.disabled = true;
+  CafeAPI.adminLogin(document.getElementById("adminEmail").value,
+      document.getElementById("adminPass").value).then(function (r) {
+    document.getElementById("adminPass").value = "";
+    enterAdmin(r);
+  }).catch(function (ex) { err.textContent = ex.message || "البريد الإلكتروني أو كلمة السر غير صحيحة"; })
+    .finally(function () { btn.disabled = false; });
+});
+document.getElementById("demoResetBtn").addEventListener("click", function () {
+  if (!CafeAPI.isDemo || !confirm("حذف حساب المدير التجريبي على هذا الجهاز وإعادة التجربة من جديد؟")) return;
+  CafeAPI.demoResetManager().then(function () { showAuth(false); CafeUI.toast("أعد التجربة برقم الدخول التجريبي"); });
+});
+function logout() {
+  if (CafeAPI.isDemo) {
+    /* التجريبي لا يُقفل حتى انتهاء البرمجة؛ جلسة جديدة وفتح مباشر مرة واحدة */
+    if (demoReopened) { showAdmin(true); return; }
+    demoReopened = true;
+    session = ""; sessionStorage.removeItem(SESSION_KEY);
+    openDemoAdmin();
+    return;
+  }
+  CafeAPI.staffLogout(session).catch(function () {});
+  session = ""; sessionStorage.removeItem(SESSION_KEY); showAdmin(false); showAuth(true);
+}
+function refresh() {
+  if (!session) return Promise.resolve();
+  return CafeAPI.staffOrders(session).then(function (data) {
+    if (data.cafe_name) {
+      document.getElementById("cafeName").textContent = "SILIN";
+      document.getElementById("qrName").textContent = "SILIN";
+    }
+    categories = data.categories || []; products = data.products || []; orders = data.orders || [];
+    var fresh = orders.filter(function (o) { return o.status === "new"; });
+    if (seenIds !== null) {
+      var isNew = fresh.filter(function (o) { return !seenIds[o.id]; });
+      if (isNew.length) {
+        isNew.forEach(function (o) { alertIds[o.id] = true; });
+        CafeUI.Sound.beep();
+        CafeUI.toast("وصل طلب جديد");
+      }
+    }
+    seenIds = {}; orders.forEach(function (o) { seenIds[o.id] = true; });
+    render();
+  }).catch(function (ex) {
+    if (/جلسة|session/i.test(ex.message || "")) { logout(); CafeUI.toast(ex.message); }
+  });
+}
+function render() {
+  var count = function (st) { return orders.filter(function (o) { return o.status === st; }).length; };
+  document.getElementById("stNew").textContent = count("new");
+  document.getElementById("stPrep").textContent = count("prep");
+  document.getElementById("stReady").textContent = count("ready");
+  document.getElementById("stSales").textContent = orders.length;
+  var badge = document.getElementById("alertBadge");
+  badge.textContent = count("new");
+  badge.classList.toggle("hidden", count("new") === 0);
+
+  document.getElementById("ordersList").innerHTML = orders.map(function (o) {
+    var st = CafeUI.STATUS[o.status];
+    var footer = st && st.next
+      ? '<div class="order-foot"><button type="button" class="mini brand" onclick="advance(\'' + esc(o.id) + "','" + st.next + '\')">' + st.nextLabel + "</button></div>"
+      : "";
+    return CafeUI.orderCard(o, { alert: !!alertIds[o.id] && o.status === "new", footer: footer });
+  }).join("");
+  document.getElementById("ordersEmpty").classList.toggle("hidden", orders.length > 0);
+  CafeUI.bindCopyButtons(document.getElementById("ordersList"));
+
+  var sel = document.getElementById("iCat"), cur = sel.value;
+  sel.innerHTML = categories.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>"; }).join("");
+  if (cur) sel.value = cur;
+
+  document.getElementById("manageList").innerHTML = products.map(function (p) {
+    var thumb = '<img class="thumb" src="' + esc(CafeUI.productImage(p)) + '" alt="" onerror="this.onerror=null;this.src=\'images/cafe.png\'">';
+    return '<div class="mng-row' + (p.is_active ? "" : " hidden-item") + '">' + thumb
+      + '<div class="info"><b>' + esc(p.name) + "</b><small>" + esc(catName(p.category_id)) + " — " + money(p.price)
+      + (p.is_active ? "" : " — مخفي") + ((p.stock != null ? p.stock : 20) <= 0 ? " — انتهت الكمية" : "") + "</small>"
+      + '<label class="stock-edit">العدد المتبقي <input type="number" min="0" step="1" inputmode="numeric" value="' + (p.stock != null ? p.stock : 20) + '" onchange="setStock(\'' + esc(p.id) + '\', this.value)" aria-label="العدد المتبقي من ' + esc(p.name) + '"></label></div>'
+      + '<button type="button" class="mini" onclick="toggleProduct(\'' + esc(p.id) + "'," + (!p.is_active) + ')">' + (p.is_active ? "إخفاء" : "إظهار") + "</button>"
+      + '<button type="button" class="mini danger" onclick="removeProduct(\'' + esc(p.id) + '\')">حذف</button></div>';
+  }).join("") || '<p class="sub">لا توجد أصناف بعد.</p>';
+}
+function advance(id, next) {
+  delete alertIds[id];
+  CafeAPI.setStatus(session, id, next).then(refresh).catch(function (e) { CafeUI.toast(e.message); });
+}
+function toggleProduct(id, active) {
+  CafeAPI.setProductActive(session, id, active).then(refresh).catch(function (e) { CafeUI.toast(e.message); });
+}
+function setStock(id, value) {
+  CafeAPI.setProductStock(session, id, value).then(function () {
+    CafeUI.toast("حُفظ العدد المتبقي"); return refresh();
+  }).catch(function (e) { CafeUI.toast(e.message); refresh(); });
+}
+function removeProduct(id) {
+  if (!confirm("حذف هذا المنتج نهائياً من الموقع؟")) return;
+  CafeAPI.deleteProduct(session, id).then(refresh).catch(function (e) { CafeUI.toast(e.message); });
+}
+document.getElementById("catForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var err = document.getElementById("catErr"); err.textContent = "";
+  CafeAPI.addCategory(session, document.getElementById("catName").value).then(function () {
+    document.getElementById("catName").value = "";
+    CafeUI.toast("أُضيف التصنيف");
+    return refresh();
+  }).catch(function (ex) { err.textContent = ex.message; });
+});
+document.getElementById("iImg").addEventListener("change", function (e) {
+  var file = e.target.files[0]; imageData = "";
+  document.getElementById("imgPreview").style.display = "none";
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var scale = Math.min(1, 800 / Math.max(img.width, img.height));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      imageData = canvas.toDataURL("image/jpeg", 0.82);
+      var prev = document.getElementById("imgPreview");
+      prev.src = imageData; prev.style.display = "block";
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+document.getElementById("itemForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var err = document.getElementById("itemErr"); err.textContent = "";
+  CafeAPI.addProduct(session, {
+    category_id: document.getElementById("iCat").value,
+    name: document.getElementById("iName").value,
+    description: document.getElementById("iDesc").value,
+    price: document.getElementById("iPrice").value,
+    stock: document.getElementById("iStock").value,
+    image_url: imageData
+  }).then(function () {
+    document.getElementById("iName").value = "";
+    document.getElementById("iDesc").value = "";
+    document.getElementById("iPrice").value = "";
+    document.getElementById("iStock").value = "";
+    document.getElementById("iImg").value = ""; imageData = "";
+    document.getElementById("imgPreview").style.display = "none";
+    CafeUI.toast("ظهر المنتج في موقع العميل");
+    return refresh();
+  }).catch(function (ex) { err.textContent = ex.message; });
+});
+
+/* باركود QR يشير إلى رابط القائمة المنشور نفسه.
+   المولّد محلي في qr.js داخل الموقع — لا مكتبة خارجية ولا CDN،
+   لأن الاعتماد على cdnjs كان يفشل فلا يظهر الباركود ولا يُحمَّل. */
+var qrModules = null;
+function drawQrModules(ctx, modules, x, y, size) {
+  var n = modules.length, quiet = 4, cell = size / (n + quiet * 2);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = "#141414";
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++)
+    if (modules[r][c]) ctx.fillRect(x + (c + quiet) * cell, y + (r + quiet) * cell, Math.ceil(cell), Math.ceil(cell));
+}
+function buildQr() {
+  var url = menuUrl();
+  document.getElementById("qrLink").textContent = url;
+  document.getElementById("qrNote").textContent = CafeAPI.isDemo
+    ? "وضع تجريبي — غير مرتبط: هذا الباركود يشير إلى الرابط الحالي فقط؛ بعد النشر سيشير تلقائياً إلى رابط المقهى المنشور."
+    : "مسح الباركود يفتح قائمة المنتجات مباشرة.";
+  var box = document.getElementById("qrBox"); box.innerHTML = "";
+  try {
+    qrModules = CafeQR.modules(url);
+    var canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 820; /* حجم كبير للطباعة، ويُصغَّر بالعرض */
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "باركود قائمة المنتجات");
+    drawQrModules(canvas.getContext("2d"), qrModules, 0, 0, 820);
+    box.appendChild(canvas);
+  } catch (e) {
+    qrModules = null;
+    box.innerHTML = '<p class="sub">تعذر توليد الباركود؛ انسخ رابط القائمة أدناه.</p>';
+  }
+}
+function downloadQr() {
+  if (!qrModules) buildQr();
+  if (!qrModules) { CafeUI.toast("الباركود غير جاهز بعد"); return; }
+  /* بطاقة كاملة بهوية SILIN: شعار + باركود + اسم + عبارة، تُرسم محلياً وتُحمَّل PNG */
+  var W = 1000, H = 1340, canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#B50931"; ctx.fillRect(0, 0, W, 18);
+  ctx.textAlign = "center";
+  var finish = function () {
+    drawQrModules(ctx, qrModules, 120, 300, 760);
+    ctx.fillStyle = "#141414";
+    ctx.font = "800 72px Tajawal, sans-serif";
+    ctx.fillText("S I L I N", W / 2, 1150);
+    ctx.fillStyle = "#B50931";
+    ctx.font = "800 40px Tajawal, sans-serif";
+    ctx.fillText("SILIN هي عنوانك للتميز", W / 2, 1212);
+    ctx.fillStyle = "#141414";
+    ctx.font = "700 36px Tajawal, sans-serif";
+    ctx.fillText("امسح الباركود لفتح قائمة المنتجات والطلب", W / 2, 1278);
+    var save = function (href) {
+      var a = document.createElement("a");
+      a.href = href; a.download = "SILIN-qr.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      CafeUI.toast("حُمّل الباركود");
+    };
+    if (canvas.toBlob) canvas.toBlob(function (blob) {
+      if (!blob) { save(canvas.toDataURL("image/png")); return; }
+      var href = URL.createObjectURL(blob);
+      save(href);
+      setTimeout(function () { URL.revokeObjectURL(href); }, 4000);
+    }, "image/png");
+    else save(canvas.toDataURL("image/png"));
+  };
+  var logo = new Image();
+  logo.onload = function () {
+    var h = 170, w = h * logo.width / logo.height;
+    ctx.drawImage(logo, (W - w) / 2, 70, w, h);
+    finish();
+  };
+  logo.onerror = finish; /* الشعار من نفس الموقع؛ إن تعذّر يُحمَّل الباركود بدونه */
+  logo.src = "images/silin-logo.png";
+}
+function printQr() {
+  document.body.classList.add("printing-qr");
+  window.print();
+  setTimeout(function () { document.body.classList.remove("printing-qr"); }, 500);
+}
+function copyQrLink() {
+  if (navigator.clipboard) navigator.clipboard.writeText(menuUrl()).then(function () { CafeUI.toast("نُسخ رابط القائمة"); });
+}
+
+if (CafeAPI.isDemo) {
+  openDemoAdmin(); /* مباشرة إلى اللوحة، دون أي خانة دخول */
+} else {
+  /* الوضع الحي: إنشاء حساب المدير بالرمز والبريد وكلمة السر، ثم الدخول بهما */
+  CafeAPI.adminStatus().then(function (st) {
+    if (st.cafe_name) document.getElementById("cafeName").textContent = "SILIN";
+    showAuth(!!st.has_account);
+    if (session && (st.has_account || session.indexOf("showcase:") === 0)) { showAdmin(true); buildQr(); refresh(); }
+    else if (session && !st.has_account) { session = ""; sessionStorage.removeItem(SESSION_KEY); }
+  }).catch(function () { showAuth(true); });
+}
+setInterval(refresh, 5000);
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

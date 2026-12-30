@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest-delivery.webmanifest">
+<meta name="theme-color" content="#B50931">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/delivery-192.png?v=diamond1">
+<link rel="icon" href="icons/delivery-192.png?v=diamond1">
+<title>التوصيل — SILIN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cafe.css">
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <div class="brand"><img class="silin-logo" src="images/silin-logo.png" alt="SILIN"><span class="brand-sub"><span id="cafeName" hidden>SILIN</span><small>واجهة التوصيل — رابط خاص لا يظهر للعميل</small><small class="tagline">SILIN هي عنوانك للتميز</small></span></div><div class="topbar-tag">SILIN هي عنوانك للتميز<span class="hash">#هوية_تُرى_وأثر_يبقى</span></div>
+</div></header>
+
+<main class="wrap">
+  <section id="viewLogin">
+    <div class="login-wrap"><div class="login-card">
+      <img class="silin-logo" src="images/silin-logo.png" alt="SILIN">
+      <h2>دخول التوصيل</h2>
+      <p>واجهة خاصة بموظف التوصيل من رابط منفصل لا يظهر في موقع العميل، ولا تُفتح إلا بكلمة مروره.</p>
+      <form id="loginForm" novalidate>
+        <label for="deliveryEmail">البريد الإلكتروني</label>
+        <input id="deliveryEmail" type="text" inputmode="email" dir="ltr" placeholder="SILIN" autocomplete="email">
+        <label for="deliveryPass">كلمة السر</label>
+        <input id="deliveryPass" type="password" placeholder="اكتب كلمة السر" autocomplete="current-password">
+        <p class="err" id="loginErr" role="alert"></p>
+        <button class="btn" type="submit" id="loginBtn">دخول</button>
+      </form>
+      <p class="fee-note hidden" id="showcaseHint">للعرض: اكتب في مكان البريد الإلكتروني <b dir="ltr">SILIN</b> وكلمة السر <b dir="ltr">123456789</b></p>
+      <p class="fee-note hidden" id="demoLoginNote">وضع تجريبي — غير مرتبط: أي كلمة مرور من 4 أحرف فأكثر تُقبل للاختبار المحلي فقط.</p>
+      <a class="btn ghost" href="index.html">عودة إلى موقع العميل</a>
+    </div></div>
+  </section>
+
+  <section id="viewDelivery" class="hidden">
+    <div class="sec-head"><h2>التوصيل <span class="badge hidden" id="alertBadge">0</span></h2><p>طلبات التوصيل فقط، وحالتها تتحدث من إدارة المقهى</p>
+      <span class="admin-actions">
+        <a class="mini" href="index.html" target="_blank" rel="noopener">رؤية موقع العميل</a>
+        <button type="button" class="mini danger" onclick="logout()">تسجيل الخروج</button>
+      </span></div>
+    <div class="sound-bar"><button type="button" class="sound-btn" id="soundBtn" onclick="CafeUI.Sound.toggle(this)">🔔 تفعيل صوت التنبيه</button>
+      <span class="hint">المتصفح لا يشغّل الصوت إلا بعد ضغطة أولى؛ فعّل الصوت مرة واحدة واترك الصفحة مفتوحة، فيرن عند وصول طلب توصيل جديد.</span></div>
+    <div id="deliveryList" style="margin-top:16px"></div>
+    <div class="empty hidden" id="deliveryEmpty">لا توجد طلبات توصيل حالياً.</div>
+  </section>
+<footer class="silin-footer">SILIN هي عنوانك للتميز &nbsp;<span class="hash">#هوية_تُرى_وأثر_يبقى</span></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="cafe.js"></script>
+<script>
+"use strict";
+var esc = CafeUI.esc, money = CafeUI.money;
+CafeUI.demoBanner();
+if (CafeAPI.isDemo) document.getElementById("demoLoginNote").classList.remove("hidden");
+if (CafeAPI.showcaseLogin) document.getElementById("showcaseHint").classList.remove("hidden");
+var SESSION_KEY = "silinkafe_delivery_session";
+var session = sessionStorage.getItem(SESSION_KEY) || "";
+var orders = [], seenIds = null, alertIds = {};
+
+function showDelivery(on) {
+  document.getElementById("viewLogin").classList.toggle("hidden", on);
+  document.getElementById("viewDelivery").classList.toggle("hidden", !on);
+}
+document.getElementById("loginForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var err = document.getElementById("loginErr"), btn = document.getElementById("loginBtn");
+  err.textContent = ""; btn.disabled = true;
+  CafeAPI.staffLogin("delivery", document.getElementById("deliveryPass").value,
+      document.getElementById("deliveryEmail").value).then(function (r) {
+    session = r.session_token;
+    sessionStorage.setItem(SESSION_KEY, session);
+    document.getElementById("deliveryPass").value = "";
+    seenIds = null; showDelivery(true); refresh();
+  }).catch(function (ex) { err.textContent = ex.message || "كلمة المرور غير صحيحة"; })
+    .finally(function () { btn.disabled = false; });
+});
+function logout() {
+  CafeAPI.staffLogout(session).catch(function () {});
+  session = ""; sessionStorage.removeItem(SESSION_KEY); showDelivery(false);
+}
+function refresh() {
+  if (!session) return Promise.resolve();
+  /* لا نعيد الرسم أثناء كتابة قيمة التوصيل حتى لا تضيع الكتابة */
+  var active = document.activeElement;
+  if (active && active.classList && active.classList.contains("fee-input")) return Promise.resolve();
+  return CafeAPI.staffOrders(session).then(function (data) {
+    if (data.cafe_name) document.getElementById("cafeName").textContent = "SILIN";
+    orders = (data.orders || []).filter(function (o) { return o.fulfilment === "delivery"; });
+    if (seenIds !== null) {
+      var isNew = orders.filter(function (o) { return !seenIds[o.id]; });
+      if (isNew.length) {
+        isNew.forEach(function (o) { alertIds[o.id] = true; });
+        CafeUI.Sound.beep();
+        CafeUI.toast("وصل طلب توصيل جديد");
+      }
+    }
+    seenIds = {}; orders.forEach(function (o) { seenIds[o.id] = true; });
+    render();
+  }).catch(function (ex) {
+    if (/جلسة|session/i.test(ex.message || "")) { logout(); CafeUI.toast(ex.message); }
+  });
+}
+function render() {
+  var fresh = orders.filter(function (o) { return o.status === "new"; }).length;
+  var badge = document.getElementById("alertBadge");
+  badge.textContent = fresh;
+  badge.classList.toggle("hidden", fresh === 0);
+  document.getElementById("deliveryList").innerHTML = orders.map(function (o) {
+    var footer =
+      '<div class="fee-row"><label>قيمة التوصيل (د.ل)'
+      + '<input class="fee-input" id="fee-' + esc(o.id) + '" type="number" min="0" step="0.5" inputmode="decimal" placeholder="مثال: 5" value="'
+      + (o.delivery_fee == null ? "" : esc(o.delivery_fee)) + '"></label>'
+      + '<button type="button" class="mini brand" onclick="saveFee(\'' + esc(o.id) + '\')">تثبيت قيمة التوصيل</button></div>'
+      + '<div class="collect">المبلغ المطلوب من العميل: <span class="v">' + money(o.total) + "</span>"
+      + (o.delivery_fee == null ? " (قبل إضافة التوصيل)" : " (الطلب " + money(o.subtotal) + " + التوصيل " + money(o.delivery_fee) + ")")
+      + "</div>";
+    return CafeUI.orderCard(o, { alert: !!alertIds[o.id], footer: footer });
+  }).join("");
+  document.getElementById("deliveryEmpty").classList.toggle("hidden", orders.length > 0);
+  CafeUI.bindCopyButtons(document.getElementById("deliveryList"));
+}
+function saveFee(id) {
+  var input = document.getElementById("fee-" + id);
+  delete alertIds[id];
+  CafeAPI.setDeliveryFee(session, id, input.value).then(function () {
+    CafeUI.toast("ثُبّتت قيمة التوصيل وظهرت للعميل");
+    return refresh();
+  }).catch(function (e) { CafeUI.toast(e.message); });
+}
+if (session) { showDelivery(true); refresh(); }
+setInterval(refresh, 5000);
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

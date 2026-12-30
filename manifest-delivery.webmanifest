@@ -1,0 +1,32 @@
+{
+  "name": "التوصيل — SILIN",
+  "short_name": "التوصيل",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./delivery.html",
+  "scope": "./",
+  "id": "./delivery.html",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#B50931",
+  "icons": [
+    {
+      "src": "icons/delivery-192.png?v=diamond1",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/delivery-512.png?v=diamond1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/delivery-512.png?v=diamond1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#B50931">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/customer-192.png?v=diamond1">
+<link rel="icon" href="icons/customer-192.png?v=diamond1">
+<title>SILIN — قائمة المنتجات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cafe.css">
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <div class="brand"><img class="silin-logo" src="images/silin-logo.png" alt="SILIN"><span class="brand-sub"><span id="cafeName" hidden>SILIN</span><small>اطلب من هاتفك مباشرة</small><small class="tagline">SILIN هي عنوانك للتميز</small></span></div><div class="topbar-tag">SILIN هي عنوانك للتميز<span class="hash">#هوية_تُرى_وأثر_يبقى</span></div>
+</div></header>
+
+<main class="wrap">
+  <nav class="customer-tabs" aria-label="واجهة العميل">
+    <button type="button" id="tabMenu" class="on" onclick="showTab('menu')">قائمة المنتجات</button>
+    <button type="button" id="tabOrders" onclick="showTab('orders')">طلباتي</button>
+  </nav>
+
+  <div id="viewMenu">
+    <div class="sec-head"><h2>قائمة المنتجات</h2><p>حدّد العدد بالزائد والناقص بجوار كل منتج</p></div>
+    <div class="chips" id="catChips" role="group" aria-label="تصنيف القائمة"></div>
+    <div class="grid" id="menuGrid"></div>
+    <div class="empty hidden" id="menuEmpty">لا توجد أصناف ظاهرة في هذا القسم حالياً.</div>
+    <p class="err" id="menuErr" role="alert"></p>
+  </div>
+
+  <div id="viewOrders" class="hidden">
+    <div class="sec-head"><h2>طلباتي</h2><p>راجع طلبك وشاهد أين وصل</p></div>
+    <div id="confirmBox"></div>
+    <div id="myOrdersList" style="margin-top:16px"></div>
+    <div class="empty hidden" id="myOrdersEmpty">لا توجد طلبات بعد. اختر منتجاتك من «قائمة المنتجات» ثم اضغط «اعتماد الطلب».</div>
+  </div>
+
+  <div id="viewDetails" class="hidden">
+    <div class="sec-head"><h2>بياناتي والتفاصيل</h2><p>أكمل بياناتك ثم أرسل الطلب</p></div>
+    <div class="details-wrap"><aside class="panel">
+      <h2>طلبك</h2>
+      <div id="cartLines"><p class="sub" style="margin:0">لم تختر شيئاً بعد.</p></div>
+      <div class="total"><span>المجموع</span><span class="v" id="cartTotal">0 د.ل</span></div>
+      <form id="orderForm" novalidate>
+        <label>طريقة الاستلام</label>
+        <div class="fulfil" role="radiogroup" aria-label="طريقة الاستلام">
+          <label><input type="radio" name="fulfil" value="pickup" checked onchange="onFulfilChange()">استلام من المحل</label>
+          <label><input type="radio" name="fulfil" value="dine_in" onchange="onFulfilChange()">داخل الكافيه</label>
+          <label><input type="radio" name="fulfil" value="delivery" onchange="onFulfilChange()">توصيل</label>
+        </div>
+        <div class="loc-box hidden" id="tableBox">
+          <label for="cTable">رقم الطاولة (إلزامي)</label>
+          <input id="cTable" type="text" inputmode="numeric" placeholder="مثال: 5" autocomplete="off">
+          <p class="hint">اكتب رقم الطاولة التي تجلس عليها ليصلك الطلب إليها.</p>
+        </div>
+        <div class="loc-box hidden" id="deliveryBox">
+          <label for="cLocation">أضف الموقع على الخريطة</label>
+          <button type="button" class="mini brand" style="width:100%" onclick="useMyLocation()">استخدام موقعي الحالي</button>
+          <p class="hint">أو الصق رابط موقعك من الخريطة هنا:</p>
+          <input id="cLocation" type="url" inputmode="url" placeholder="https://maps.google.com/…" dir="ltr" style="text-align:left" oninput="onLocationInput()">
+          <div class="loc-actions">
+            <button type="button" class="mini" id="copyLocBtn" onclick="copyLocationLink()" disabled>نسخ رابط الموقع</button>
+            <button type="button" class="mini" id="openLocBtn" onclick="openLocationLink()" disabled>فتح الموقع</button>
+          </div>
+          <p id="locStatus" role="status"></p>
+          <p class="fee">رسوم التوصيل يحددها موظف التوصيل بعد استلام الطلب، وستظهر لك هنا في «طلباتي» مع المجموع الكلي.</p>
+        </div>
+        <label for="cName">اسم العميل</label>
+        <input id="cName" type="text" placeholder="مثال: أسوم" autocomplete="name">
+        <label for="cPhone">رقم هاتف العميل</label>
+        <input id="cPhone" type="tel" inputmode="tel" placeholder="09xxxxxxxx" autocomplete="tel" dir="ltr" style="text-align:right">
+        <label for="cReceiver">اسم المستلم</label>
+        <input id="cReceiver" type="text" placeholder="من سيستلم الطلب؟">
+        <label for="cNote">ملاحظة (اختيارية)</label>
+        <textarea id="cNote" placeholder="مثال: بدون سكر، الحليب خفيف…"></textarea>
+        <p class="err" id="formErr" role="alert"></p>
+        <button class="btn" type="submit" id="sendBtn">إرسال الطلب</button>
+        <button class="btn ghost" type="button" onclick="showTab('menu')">رجوع إلى قائمة المنتجات</button>
+      </form>
+    </aside></div>
+  </div>
+
+  <div class="approve-bar" id="approveBar"><div class="in">
+    <button type="button" id="approveBtn" onclick="approveOrder()" disabled>اعتماد الطلب<small id="approveMeta">اختر منتجاً واحداً على الأقل</small></button>
+  </div></div>
+<footer class="silin-footer">SILIN هي عنوانك للتميز &nbsp;<span class="hash">#هوية_تُرى_وأثر_يبقى</span></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="cafe.js"></script>
+<script>
+"use strict";
+var esc = CafeUI.esc, money = CafeUI.money;
+CafeUI.demoBanner();
+var categories = [], products = [], cart = {}, filter = "all";
+var TOKENS_KEY = "silinkafe_my_orders_" + CafeAPI.slug;
+
+function myTokens() { try { return JSON.parse(localStorage.getItem(TOKENS_KEY) || "[]"); } catch (e) { return []; } }
+function saveToken(t) { var a = myTokens(); a.unshift(t); localStorage.setItem(TOKENS_KEY, JSON.stringify(a.slice(0, 20))); }
+function catName(id) { var c = categories.find(function (x) { return x.id === id; }); return c ? c.name : ""; }
+function cartCount() { return Object.values(cart).reduce(function (a, b) { return a + b; }, 0); }
+function cartSum() {
+  return Object.keys(cart).reduce(function (sum, id) {
+    var p = products.find(function (x) { return x.id === id; });
+    return sum + (p ? p.price * cart[id] : 0);
+  }, 0);
+}
+function showTab(tab) {
+  document.getElementById("viewMenu").classList.toggle("hidden", tab !== "menu");
+  document.getElementById("viewOrders").classList.toggle("hidden", tab !== "orders");
+  document.getElementById("viewDetails").classList.toggle("hidden", tab !== "details");
+  document.getElementById("approveBar").classList.toggle("hidden", tab !== "menu");
+  document.getElementById("tabMenu").classList.toggle("on", tab === "menu" || tab === "details");
+  document.getElementById("tabOrders").classList.toggle("on", tab === "orders");
+  if (tab === "orders") refreshMyOrders();
+  window.scrollTo(0, 0);
+}
+function setFilter(id) { filter = id; renderMenu(); }
+function changeQty(id, delta) {
+  var p = products.find(function (x) { return x.id === id; });
+  var stock = p && p.stock != null ? p.stock : 20;
+  cart[id] = Math.max(0, Math.min(20, stock, (cart[id] || 0) + delta));
+  if (!cart[id]) delete cart[id];
+  renderMenu(); renderCart();
+}
+function renderMenu() {
+  document.getElementById("catChips").innerHTML =
+    '<button class="' + (filter === "all" ? "on" : "") + '" onclick="setFilter(\'all\')">الكل</button>'
+    + categories.map(function (c) {
+        return '<button class="' + (filter === c.id ? "on" : "") + '" onclick="setFilter(\'' + esc(c.id) + '\')">' + esc(c.name) + "</button>";
+      }).join("");
+  var list = products.filter(function (p) { return filter === "all" || p.category_id === filter; });
+  document.getElementById("menuGrid").innerHTML = list.map(function (p) {
+    var q = cart[p.id] || 0;
+    var img = CafeUI.productImage(p);
+    var ph = '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.onerror=null;this.src=\'images/latte-3d.png\'">';
+    var stock = p.stock != null ? p.stock : 20;
+    var stockLabel = stock <= 0
+      ? '<span class="stock out">انتهت الكمية</span>'
+      : '<span class="stock">المتبقي: ' + stock + "</span>";
+    return '<article class="item' + (stock <= 0 ? " sold-out" : "") + '"><div class="ph">' + ph + '</div>'
+      + '<div class="body"><h3>' + esc(p.name) + '</h3><p class="desc">' + esc(p.description || "") + "</p>"
+      + stockLabel
+      + '<div class="row"><span class="price">' + money(p.price) + "</span>"
+      + '<span class="qty"><button type="button" aria-label="إنقاص" onclick="changeQty(\'' + esc(p.id) + '\',-1)">−</button><b>' + q + '</b>'
+      + '<button type="button" class="add" aria-label="زيادة" ' + (stock <= 0 || q >= stock ? "disabled" : "") + ' onclick="changeQty(\'' + esc(p.id) + '\',1)">+</button></span></div></div></article>';
+  }).join("");
+  document.getElementById("menuEmpty").classList.toggle("hidden", list.length > 0);
+  var n = cartCount(), btn = document.getElementById("approveBtn");
+  btn.disabled = n === 0;
+  document.getElementById("approveMeta").textContent = n === 0
+    ? "اختر منتجاً واحداً على الأقل"
+    : n + " منتج — المجموع " + money(cartSum());
+}
+function renderCart() {
+  var ids = Object.keys(cart);
+  document.getElementById("cartLines").innerHTML = ids.length ? ids.map(function (id) {
+    var p = products.find(function (x) { return x.id === id; });
+    return p ? '<div class="cart-line"><span>' + esc(p.name) + " <small>× " + cart[id] + '</small></span><span class="v">' + money(p.price * cart[id]) + "</span></div>" : "";
+  }).join("") : '<p class="sub" style="margin:0">لم تختر شيئاً بعد.</p>';
+  document.getElementById("cartTotal").textContent = money(cartSum());
+}
+function approveOrder() { if (cartCount() > 0) { renderCart(); showTab("details"); } }
+function fulfilValue() { return document.querySelector('input[name="fulfil"]:checked').value; }
+function onFulfilChange() {
+  var v = fulfilValue();
+  document.getElementById("tableBox").classList.toggle("hidden", v !== "dine_in");
+  document.getElementById("deliveryBox").classList.toggle("hidden", v !== "delivery");
+  if (v === "dine_in") document.getElementById("cTable").focus();
+}
+function onLocationInput() {
+  var v = document.getElementById("cLocation").value.trim(), ok = /^https?:\/\/.+/i.test(v);
+  document.getElementById("copyLocBtn").disabled = !ok;
+  document.getElementById("openLocBtn").disabled = !ok;
+}
+function useMyLocation() {
+  var st = document.getElementById("locStatus");
+  if (!navigator.geolocation) { st.textContent = "المتصفح لا يدعم تحديد الموقع؛ الصق رابط الخريطة يدوياً."; return; }
+  st.textContent = "جارٍ تحديد موقعك…";
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    document.getElementById("cLocation").value =
+      "https://www.google.com/maps?q=" + pos.coords.latitude + "," + pos.coords.longitude;
+    onLocationInput(); st.textContent = "تمت إضافة موقعك الحالي.";
+  }, function () { st.textContent = "تعذر تحديد الموقع؛ الصق رابط الخريطة يدوياً."; }, { timeout: 10000 });
+}
+function copyLocationLink() {
+  var v = document.getElementById("cLocation").value.trim();
+  if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { CafeUI.toast("نُسخ رابط الموقع"); });
+}
+function openLocationLink() { window.open(document.getElementById("cLocation").value.trim(), "_blank", "noopener"); }
+
+document.getElementById("orderForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var err = document.getElementById("formErr"), btn = document.getElementById("sendBtn");
+  err.textContent = "";
+  var payload = {
+    customer_name: document.getElementById("cName").value,
+    phone: document.getElementById("cPhone").value,
+    receiver_name: document.getElementById("cReceiver").value,
+    fulfilment: fulfilValue(),
+    table_number: document.getElementById("cTable").value,
+    location_url: document.getElementById("cLocation").value,
+    note: document.getElementById("cNote").value,
+    items: Object.keys(cart).map(function (id) { return { product_id: id, qty: cart[id] }; })
+  };
+  btn.disabled = true; btn.textContent = "جارٍ إرسال الطلب…";
+  CafeAPI.createOrder(payload).then(function (order) {
+    if (order.tracking_token) saveToken(order.tracking_token);
+    cart = {}; renderMenu(); renderCart();
+    document.getElementById("confirmBox").innerHTML =
+      '<div class="confirm"><h3>تم استلام طلبك</h3><p>رقم طلبك <b>' + esc(order.public_code || "") + "</b>"
+      + (order.fulfilment === "dine_in" ? " — طاولة " + esc(order.table_number || "") : "")
+      + "</p><p>تابع حالته هنا في «طلباتي».</p></div>";
+    showTab("orders");
+  }).catch(function (ex) {
+    err.textContent = ex.message || "تعذر إرسال الطلب"; loadMenu();
+  }).finally(function () { btn.disabled = false; btn.textContent = "إرسال الطلب"; });
+});
+
+function refreshMyOrders() {
+  var tokens = myTokens();
+  if (!tokens.length) {
+    document.getElementById("myOrdersList").innerHTML = "";
+    document.getElementById("myOrdersEmpty").classList.remove("hidden");
+    return Promise.resolve();
+  }
+  return Promise.all(tokens.map(function (t) {
+    return CafeAPI.trackOrder(t).catch(function () { return null; });
+  })).then(function (orders) {
+    orders = orders.filter(Boolean);
+    document.getElementById("myOrdersList").innerHTML =
+      orders.map(function (o) { return CafeUI.orderCard(o); }).join("");
+    document.getElementById("myOrdersEmpty").classList.toggle("hidden", orders.length > 0);
+    CafeUI.bindCopyButtons(document.getElementById("myOrdersList"));
+  });
+}
+function loadMenu() {
+  return CafeAPI.getMenu().then(function (data) {
+    if (data.cafe && data.cafe.name) {
+      document.getElementById("cafeName").textContent = "SILIN";
+      document.title = "SILIN — قائمة المنتجات";
+    }
+    categories = data.categories || []; products = data.products || [];
+    Object.keys(cart).forEach(function (id) {
+      var p = products.find(function (x) { return x.id === id; });
+      var stock = p && p.stock != null ? p.stock : 0;
+      if (!p || stock <= 0) delete cart[id]; else if (cart[id] > stock) cart[id] = stock;
+    });
+    renderMenu(); renderCart();
+  }).catch(function (ex) {
+    document.getElementById("menuErr").textContent = ex.message || "تعذر تحميل القائمة";
+  });
+}
+loadMenu().then(refreshMyOrders);
+setInterval(function () { loadMenu(); refreshMyOrders(); }, 5000);
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>
