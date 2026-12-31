@@ -11,25 +11,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/customer-192.png?v=diamond1">
 <link rel="icon" href="icons/customer-192.png?v=diamond1">
-<title>SILIN معجنات — قائمة المنتجات</title>
+<title>SILIN معجنات — المنيو</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cafe.css">
 </head>
 <body>
-<header class="topbar"><div class="topbar-in">
-  <div class="brand"><img class="silin-logo" src="images/silin-logo.png" alt="SILIN"><span class="brand-sub"><span id="cafeName" hidden>SILIN</span><small>اطلب من هاتفك مباشرة</small><small class="tagline">SILIN هي عنوانك للتميز</small></span></div><div class="topbar-tag">SILIN هي عنوانك للتميز<span class="hash">#هوية_تُرى_وأثر_يبقى</span></div>
-</div></header>
+<header class="customer-top"><div class="hang-box"><img class="silin-logo" src="images/silin-logo.png" alt="SILIN"><span id="cafeName" hidden>SILIN</span></div></header>
 
 <main class="wrap">
   <nav class="customer-tabs" aria-label="واجهة العميل">
-    <button type="button" id="tabMenu" class="on" onclick="showTab('menu')">قائمة المنتجات</button>
+    <button type="button" id="tabMenu" class="on" onclick="showTab('menu')">المنيو</button>
     <button type="button" id="tabOrders" onclick="showTab('orders')">طلباتي</button>
   </nav>
 
   <div id="viewMenu">
-    <div class="sec-head"><h2>قائمة المنتجات</h2><p>حدّد العدد بالزائد والناقص بجوار كل منتج</p></div>
     <div class="chips" id="catChips" role="group" aria-label="تصنيف القائمة"></div>
     <div class="grid" id="menuGrid"></div>
     <div class="empty hidden" id="menuEmpty">لا توجد أصناف ظاهرة في هذا القسم حالياً.</div>
@@ -40,7 +37,7 @@
     <div class="sec-head"><h2>طلباتي</h2><p>راجع طلبك وشاهد أين وصل</p></div>
     <div id="confirmBox"></div>
     <div id="myOrdersList" style="margin-top:16px"></div>
-    <div class="empty hidden" id="myOrdersEmpty">لا توجد طلبات بعد. اختر منتجاتك من «قائمة المنتجات» ثم اضغط «اعتماد الطلب».</div>
+    <div class="empty hidden" id="myOrdersEmpty">لا توجد طلبات بعد. اختر منتجاتك من «المنيو» ثم اضغط «اعتماد الطلب».</div>
   </div>
 
   <div id="viewDetails" class="hidden">
@@ -83,7 +80,7 @@
         <textarea id="cNote" placeholder="مثال: بدون سكر، الحليب خفيف…"></textarea>
         <p class="err" id="formErr" role="alert"></p>
         <button class="btn" type="submit" id="sendBtn">إرسال الطلب</button>
-        <button class="btn ghost" type="button" onclick="showTab('menu')">رجوع إلى قائمة المنتجات</button>
+        <button class="btn ghost" type="button" onclick="showTab('menu')">رجوع إلى المنيو</button>
       </form>
     </aside></div>
   </div>
@@ -134,10 +131,17 @@ function changeQty(id, delta) {
   renderMenu(); renderCart();
 }
 function renderMenu() {
+  var catOrder = ["بيتزا", "ساندويتشات", "مقبلات", "مشروبات"];
+  var catCls = { "بيتزا": "cat-pizza", "ساندويتشات": "cat-sandwich", "مقبلات": "cat-sides", "مشروبات": "cat-drinks" };
+  var sortedCats = categories.slice().sort(function (a, b) {
+    var ia = catOrder.indexOf(a.name), ib = catOrder.indexOf(b.name);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
   document.getElementById("catChips").innerHTML =
-    '<button class="' + (filter === "all" ? "on" : "") + '" onclick="setFilter(\'all\')">الكل</button>'
-    + categories.map(function (c) {
-        return '<button class="' + (filter === c.id ? "on" : "") + '" onclick="setFilter(\'' + esc(c.id) + '\')">' + esc(c.name) + "</button>";
+    '<button class="cat-all' + (filter === "all" ? " on" : "") + '" onclick="setFilter(\'all\')">'
+    + 'الكل</button>'
+    + sortedCats.map(function (c) {
+        return '<button class="' + (catCls[c.name] || "cat-other") + (filter === c.id ? " on" : "") + '" onclick="setFilter(\'' + esc(c.id) + '\')">' + esc(c.name) + "</button>";
       }).join("");
   var list = products.filter(function (p) { return filter === "all" || p.category_id === filter; });
   document.getElementById("menuGrid").innerHTML = list.map(function (p) {
@@ -248,7 +252,7 @@ function loadMenu() {
   return CafeAPI.getMenu().then(function (data) {
     if (data.cafe && data.cafe.name) {
       document.getElementById("cafeName").textContent = "SILIN";
-      document.title = "SILIN — قائمة المنتجات";
+      document.title = "SILIN — المنيو";
     }
     categories = data.categories || []; products = data.products || [];
     Object.keys(cart).forEach(function (id) {
